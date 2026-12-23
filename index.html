@@ -12,10 +12,8 @@ body{
  font-family:Arial,sans-serif;
 }
 header{
- padding:22px 16px;
- background:#111a2b;
- border-bottom:1px solid #26334b;
- text-align:center;
+ padding:22px 16px;background:#111a2b;
+ border-bottom:1px solid #26334b;text-align:center;
 }
 .logo{font-size:25px;font-weight:bold;color:#56a5ff}
 header p{color:#aab8cc;font-size:13px}
@@ -33,12 +31,11 @@ textarea,select,input{
 }
 textarea{min-height:110px;resize:vertical}
 button{
- width:100%;padding:15px;border:0;
- border-radius:10px;background:#287cf0;
- color:white;font-size:17px;font-weight:bold;
- margin-top:15px;
+ width:100%;padding:15px;border:0;border-radius:10px;
+ background:#287cf0;color:white;font-size:17px;
+ font-weight:bold;margin-top:15px;
 }
-button:active{opacity:.8}
+button:disabled{opacity:.5}
 .preview{
  width:100%;background:#050912;
  border-radius:12px;margin-top:12px;
@@ -76,8 +73,8 @@ footer{text-align:center;color:#78869d;padding:25px}
 
   <video id="preview" class="preview" controls hidden></video>
 
-  <button onclick="createProject()">إنشاء المشروع</button>
-  <p id="status" class="note"></p>
+  <button id="createButton" onclick="createProject()">إنشاء المشروع</button>
+  <p id="status" class="note" aria-live="polite"></p>
  </section>
 
  <section class="card">
@@ -95,24 +92,60 @@ footer{text-align:center;color:#78869d;padding:25px}
 </footer>
 
 <script>
-const videoInput=document.getElementById("video");
-const preview=document.getElementById("preview");
+const API_URL =
+"https://weathered-surf-fd9f.abdelwahebbouchiba.workers.dev/api/projects";
 
-videoInput.addEventListener("change",function(){
- if(this.files[0]){
-  preview.src=URL.createObjectURL(this.files[0]);
-  preview.hidden=false;
+const videoInput = document.getElementById("video");
+const preview = document.getElementById("preview");
+
+videoInput.addEventListener("change", function(){
+ if(this.files && this.files[0]){
+  preview.src = URL.createObjectURL(this.files[0]);
+  preview.hidden = false;
  }
 });
 
-function createProject(){
- const prompt=document.getElementById("prompt").value.trim();
+async function createProject(){
+ const prompt = document.getElementById("prompt").value.trim();
+ const ratio = document.getElementById("ratio").value;
+ const status = document.getElementById("status");
+ const button = document.getElementById("createButton");
+
  if(!prompt){
   alert("اكتب وصف الفيديو أولاً");
   return;
  }
- document.getElementById("status").textContent=
- "تم تجهيز بيانات المشروع محلياً. يلزم ربط خادم الذكاء الاصطناعي لتوليد الفيديو فعلياً.";
+
+ button.disabled = true;
+ status.textContent = "جاري إرسال المشروع إلى الخادم...";
+
+ try{
+  const response = await fetch(API_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    prompt:prompt,
+    ratio:ratio
+   })
+  });
+
+  const result = await response.json();
+
+  if(!response.ok || !result.success){
+   throw new Error("الخادم لم يقبل الطلب.");
+  }
+
+  status.textContent =
+  "تم استقبال المشروع من الخادم بنجاح. توليد الفيديو بالذكاء الاصطناعي لم يتم تفعيله بعد.";
+
+ }catch(error){
+  status.textContent =
+  "فشل الاتصال بالخادم. تأكد من نشر الخادم وحاول مجدداً.";
+ }finally{
+  button.disabled = false;
+ }
 }
 </script>
 
