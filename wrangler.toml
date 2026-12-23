@@ -1,0 +1,8 @@
+name = "weathered-surf-fd9f"
+main = "worker.js"
+compatibility_date = "2026-12-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-video-studio-Eb"
+database_id = "1340f0e0-0fe0-4ff7-af9d-f710fe273321"
